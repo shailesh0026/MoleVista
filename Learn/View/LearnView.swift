@@ -31,7 +31,7 @@ struct LearnView: View {
                                 .accessibilityHidden(true)
                         ),
                         actionText: moduleActionText(module: "naming"),
-                        destination: AnyView(ModuleGroupSelectorView(module: .naming))
+                        moduleValue: .naming
                     )
                     
                     // Module 2: Explore Structure
@@ -47,7 +47,7 @@ struct LearnView: View {
                                 .accessibilityHidden(true)
                         ),
                         actionText: moduleActionText(module: "structure"),
-                        destination: AnyView(ModuleGroupSelectorView(module: .structure))
+                        moduleValue: .structure
                     )
                     
                     // Module 3: Reactions
@@ -63,7 +63,7 @@ struct LearnView: View {
                                 .accessibilityHidden(true)
                         ),
                         actionText: moduleActionText(module: "reactions"),
-                        destination: AnyView(ModuleGroupSelectorView(module: .reactions))
+                        moduleValue: .reactions
                     )
                 }
                 .padding(.horizontal, 16)
@@ -71,7 +71,10 @@ struct LearnView: View {
             }
         }
         .navigationTitle("Learn")
-            .navigationBarTitleDisplayMode(.large)
+        .navigationBarTitleDisplayMode(.large)
+        .navigationDestination(for: LearnModule.self) { module in
+            ModuleGroupSelectorView(module: module)
+        }
         }
     }
     

@@ -15,8 +15,6 @@ class LearnProgressManager {
 
     // Keys are formatted as "learn_<group>_<module>_step" and "learn_<group>_<module>_total"
     private let defaults = UserDefaults.standard
-    /// Incremented whenever progress data changes so @Observable views re-render.
-    var _updateToken: Int = 0
 
     private init() {}
 
@@ -41,12 +39,10 @@ class LearnProgressManager {
     func saveStep(group: HydrocarbonGroup, module: String, step: Int, total: Int) {
         defaults.set(step, forKey: stepKey(group: group, module: module))
         defaults.set(total, forKey: totalKey(group: group, module: module))
-        _updateToken += 1
     }
 
     func markCompleted(group: HydrocarbonGroup, module: String) {
         defaults.set(true, forKey: completedKey(group: group, module: module))
-        _updateToken += 1
     }
 
     func isCompleted(group: HydrocarbonGroup, module: String) -> Bool {

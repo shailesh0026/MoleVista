@@ -8,7 +8,7 @@
 import SwiftUI
 
 // Identifies which module the user is entering.
-enum LearnModule: String {
+enum LearnModule: String, Hashable {
     case naming, structure, reactions
 
     var displayTitle: String {
@@ -45,7 +45,7 @@ struct ModuleGroupSelectorView: View {
 
                     // Group cards
                     ForEach(HydrocarbonGroup.allCases) { group in
-                        NavigationLink(destination: destinationView(for: group)) {
+                        NavigationLink(value: group) {
                             GroupCard(
                                 group: group,
                                 module: module.moduleKey,
@@ -61,6 +61,9 @@ struct ModuleGroupSelectorView: View {
         }
         .navigationTitle(module.displayTitle)
         .navigationBarTitleDisplayMode(.large)
+        .navigationDestination(for: HydrocarbonGroup.self) { group in
+            destinationView(for: group)
+        }
     }
 
     // Returns the correct content view based on the module type.

@@ -42,22 +42,14 @@ struct NamingView: View {
                 .padding(.top, 10)
                 .animation(.easeInOut, value: viewModel.currentIndex)
 
-                // This TabView is the core "Slideshow" element.
-                // It swipes through 3D molecule views based on the current step
-                TabView(selection: $viewModel.currentIndex) {
-                    ForEach(viewModel.rules.indices, id: \.self) { index in
-                        LearnMolecule3DView(molecule: $viewModel.currentMolecule)
-                            .frame(height: 300)
-                            .tag(index)
-                            .accessibilityLabel("3D model of \(viewModel.currentSubtitle)")
-                            .accessibilityAddTraits(.isImage)
+                // 3D molecule view for the current naming rule
+                LearnMolecule3DView(molecule: $viewModel.currentMolecule)
+                    .frame(height: 280)
+                    .accessibilityLabel("3D model of \(viewModel.currentSubtitle)")
+                    .accessibilityAddTraits(.isImage)
+                    .onChange(of: viewModel.currentIndex) { _, newValue in
+                        viewModel.loadRule(at: newValue)
                     }
-                }
-                .tabViewStyle(.page(indexDisplayMode: .never))
-                .frame(height: 280)
-                .onChange(of: viewModel.currentIndex) { _, newValue in
-                    viewModel.loadRule(at: newValue)
-                }
 
                 VStack(spacing: 16) {
                     Text(viewModel.currentTitle)

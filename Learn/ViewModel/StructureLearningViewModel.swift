@@ -33,7 +33,7 @@ class StructureLearningViewModel {
     init(group: HydrocarbonGroup = .alkane) {
         self.group = group
         generateSteps()
-        loadStep(index: 0)
+        loadStep(index: 0, saveProgress: false)
     }
     
     private func generateSteps() {
@@ -194,7 +194,7 @@ class StructureLearningViewModel {
         }
     }
     
-    func loadStep(index: Int) {
+    func loadStep(index: Int, saveProgress: Bool = true) {
         guard index >= 0 && index < steps.count else { return }
         currentStepIndex = index
         let step = steps[index]
@@ -207,7 +207,9 @@ class StructureLearningViewModel {
         step.setup(builder)
         molecule = builder.molecule
         
-        progressManager.saveStep(group: group, module: "structure", step: index, total: stepsCount)
+        if saveProgress {
+            progressManager.saveStep(group: group, module: "structure", step: index, total: stepsCount)
+        }
     }
     
     func completeModule() {

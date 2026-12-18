@@ -13,6 +13,8 @@ struct QuizView: View {
     @Environment(\.dismiss) var dismiss
     @State private var showARView = false
     @State private var showARUnavailableAlert = false
+    @State private var showCameraPermissionAlert = false
+    private let permissionManager = PermissionManager.shared
 
     init(type: QuizType = .beginner) {
         _viewModel = State(wrappedValue: QuizViewModel(type: type))
@@ -170,7 +172,16 @@ struct QuizView: View {
                 if !viewModel.isQuizComplete {
                     Button {
                         if ARWorldTrackingConfiguration.isSupported {
-                            showARView = true
+                            let status = permissionManager.cameraStatus
+                            if status == .authorized {
+                                showARView = true
+                            } else if status == .notDetermined {
+                                permissionManager.requestCameraPermission { granted in
+                                    if granted { showARView = true }
+                                }
+                            } else {
+                                showCameraPermissionAlert = true
+                            }
                         } else {
                             showARUnavailableAlert = true
                         }
@@ -195,6 +206,14 @@ struct QuizView: View {
             Button("OK", role: .cancel) { }
         } message: {
             Text("AR requires a device with a supported chip.")
+        }
+        .alert("Camera Access Required", isPresented: $showCameraPermissionAlert) {
+            Button("Settings") {
+                permissionManager.openSettings()
+            }
+            Button("Cancel", role: .cancel) { }
+        } message: {
+            Text("Camera access is needed to use AR. Please enable it in Settings.")
         }
     }
     

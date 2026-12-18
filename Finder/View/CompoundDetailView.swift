@@ -15,6 +15,8 @@ struct CompoundDetailView: View {
     @State private var showDetails = false
     @State private var showARView = false
     @State private var showARUnavailableAlert = false
+    @State private var showCameraPermissionAlert = false
+    private let permissionManager = PermissionManager.shared
 
     init(compound: CompoundPreset) {
         self.compound = compound
@@ -100,7 +102,16 @@ struct CompoundDetailView: View {
             ToolbarItem(placement: .navigationBarTrailing) {
                 Button {
                     if ARWorldTrackingConfiguration.isSupported {
-                        showARView = true
+                        let status = permissionManager.cameraStatus
+                        if status == .authorized {
+                            showARView = true
+                        } else if status == .notDetermined {
+                            permissionManager.requestCameraPermission { granted in
+                                if granted { showARView = true }
+                            }
+                        } else {
+                            showCameraPermissionAlert = true
+                        }
                     } else {
                         showARUnavailableAlert = true
                     }
@@ -121,6 +132,14 @@ struct CompoundDetailView: View {
             Button("OK", role: .cancel) { }
         } message: {
             Text("AR requires a device with a supported chip.")
+        }
+        .alert("Camera Access Required", isPresented: $showCameraPermissionAlert) {
+            Button("Settings") {
+                permissionManager.openSettings()
+            }
+            Button("Cancel", role: .cancel) { }
+        } message: {
+            Text("Camera access is needed to use AR. Please enable it in Settings.")
         }
         .sheet(isPresented: $showDetails) {
             if let details = compound.details {

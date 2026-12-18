@@ -33,10 +33,10 @@ class NamingRulesViewModel {
     init(group: HydrocarbonGroup = .alkane) {
         self.group = group
         setupRules()
-        loadRule(at: 0)
+        loadRule(at: 0, saveProgress: false)
     }
     
-    func loadRule(at index: Int) {
+    func loadRule(at index: Int, saveProgress: Bool = true) {
         guard index >= 0 && index < rules.count else { return }
         currentIndex = index
         let rule = rules[index]
@@ -50,8 +50,9 @@ class NamingRulesViewModel {
         rule.setup(builder)
         currentMolecule = builder.molecule
         
-        // Save progress.
-        progressManager.saveStep(group: group, module: "naming", step: index, total: rules.count)
+        if saveProgress {
+            progressManager.saveStep(group: group, module: "naming", step: index, total: rules.count)
+        }
     }
     
     func completeModule() {

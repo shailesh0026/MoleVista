@@ -14,10 +14,23 @@ struct ModuleCard: View {
     let description: String
     let icon: AnyView
     let actionText: String?
-    var destination: AnyView? = nil
+    var moduleValue: LearnModule? = nil
     var isLocked: Bool = false
     
     var body: some View {
+        if let moduleValue, !isLocked {
+            NavigationLink(value: moduleValue) {
+                cardContent
+            }
+            .buttonStyle(CardButtonStyle())
+            .accessibilityLabel("\(actionText ?? "Open") \(title)")
+            .accessibilityHint("Opens the \(title) learning module")
+        } else {
+            cardContent
+        }
+    }
+
+    private var cardContent: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text(tag)
                 .font(.title2.bold())
@@ -50,21 +63,13 @@ struct ModuleCard: View {
                 Spacer()
                 
                 if let actionText {
-                    if let destination {
-                        NavigationLink(destination: destination) {
-                            ActionButtonContent(text: actionText, color: color)
-                        }
-                        .buttonStyle(AppButtonStyle())
-                        .accessibilityLabel("\(actionText) \(title)")
-                        .accessibilityHint("Opens the \(title) learning module")
+                    if moduleValue != nil && !isLocked {
+                        ActionButtonContent(text: actionText, color: color)
                     } else {
-                        Button(action: {}) {
-                            ActionButtonContent(text: actionText, color: color)
-                        }
-                        .buttonStyle(AppButtonStyle())
-                        .disabled(true)
-                        .accessibilityLabel("\(title), coming soon")
-                        .accessibilityHint("This module is not yet available")
+                        ActionButtonContent(text: actionText, color: color)
+                            .opacity(0.5)
+                            .accessibilityLabel("\(title), coming soon")
+                            .accessibilityHint("This module is not yet available")
                     }
                 }
             }

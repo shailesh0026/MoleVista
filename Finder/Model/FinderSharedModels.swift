@@ -11,6 +11,7 @@ import simd
 import SwiftUI
 import ARKit
 import SceneKit
+internal import Photos
 import Foundation
 import simd
 
@@ -1315,6 +1316,8 @@ struct FinderARViewOnlySheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var finderState = FinderMoleculeFinderState()
     @State private var triggerScreenshot = false
+    @State private var showPhotoPermissionAlert = false
+    private let permissionManager = PermissionManager.shared
 
     var body: some View {
         NavigationStack {
@@ -1331,7 +1334,17 @@ struct FinderARViewOnlySheet: View {
                         
                         // Capture/Shutter Button
                         Button {
-                            triggerScreenshot = true
+                            HapticManager.shared.play(.medium)
+                            let status = permissionManager.photoLibraryStatus
+                            if status == .authorized || status == .limited {
+                                triggerScreenshot = true
+                            } else if status == .notDetermined {
+                                permissionManager.requestPhotoLibraryPermission { granted in
+                                    if granted { triggerScreenshot = true }
+                                }
+                            } else {
+                                showPhotoPermissionAlert = true
+                            }
                         } label: {
                             ZStack {
                                 Circle()
@@ -1349,6 +1362,14 @@ struct FinderARViewOnlySheet: View {
                     }
                     .padding(.bottom, 50)
                 }
+            }
+            .alert("Photo Library Access Required", isPresented: $showPhotoPermissionAlert) {
+                Button("Settings") {
+                    permissionManager.openSettings()
+                }
+                Button("Cancel", role: .cancel) { }
+            } message: {
+                Text("Photo library access is needed to save screenshots. Please enable it in Settings.")
             }
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(.hidden, for: .navigationBar)
